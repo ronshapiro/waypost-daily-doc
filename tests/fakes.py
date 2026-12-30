@@ -102,6 +102,29 @@ class FakeWhatsApp:
   ) -> None:
     return None
 
+  async def mark_read(
+    self,
+    account: str | None,
+    jid: str,
+    message_ids: str | Sequence[str],
+    sender_jid: str,
+    *,
+    timestamp: datetime | None = None,
+  ) -> None:
+    return None
+
+  async def mark_chat_read(
+    self,
+    account: str | None,
+    jid: str,
+    *,
+    last_message_timestamp: datetime | None = None,
+    last_message_id: str = "",
+    last_message_sender_jid: str = "",
+    last_message_from_me: bool = False,
+  ) -> None:
+    return None
+
   def send_text_from_thread(
     self,
     account: str | None,
