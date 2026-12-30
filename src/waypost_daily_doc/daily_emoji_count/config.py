@@ -4,50 +4,7 @@ from datetime import time
 from typing import Self
 
 from waypost.api import ActionConfig, Defaults
-
-
-def extract_doc_id(raw: str) -> str:
-  """Extract a Google Doc ID from either a full docs.google.com URL or a bare ID."""
-  trimmed = raw.strip()
-  marker = "/document/d/"
-  if marker in trimmed:
-    _, _, remainder = trimmed.partition(marker)
-    document_id, _, _ = remainder.partition("/")
-    return document_id.strip()
-  return trimmed
-
-
-def _parse_clock_time(raw: str, field_name: str) -> time:
-  """Parse a single "HH:MM" time string. Raises ValueError when missing or malformed."""
-  text = raw.strip()
-  parts = text.split(":")
-  if len(parts) == 2 and all(part.isascii() and part.isdigit() for part in parts):
-    hour, minute = int(parts[0]), int(parts[1])
-    if hour < 24 and minute < 60 and len(parts[1]) == 2:
-      return time(hour, minute)
-  raise ValueError(f"invalid {field_name} {text!r}: expected HH:MM format")
-
-
-def parse_schedule_time(raw: str) -> time:
-  """Parse a single "HH:MM" schedule time string. Raises ValueError when missing or malformed."""
-  return _parse_clock_time(raw, "schedule_time")
-
-
-def parse_time_range(raw: str) -> tuple[time, time]:
-  """Parse a single "HH:MM-HH:MM" time range string. Raises ValueError when malformed."""
-  text = raw.strip()
-  parts = text.split("-")
-  if len(parts) != 2:
-    raise ValueError(f"invalid time_range {text!r}: expected HH:MM-HH:MM format")
-  start_text, end_text = parts[0].strip(), parts[1].strip()
-  try:
-    start_time = _parse_clock_time(start_text, "time_range")
-    end_time = _parse_clock_time(end_text, "time_range")
-  except ValueError as error:
-    raise ValueError(f"invalid time_range {text!r}: expected HH:MM-HH:MM format") from error
-  if start_time >= end_time:
-    raise ValueError(f"invalid time_range {text!r}: start time must be before end time")
-  return (start_time, end_time)
+from waypost.parsing import extract_doc_id, parse_clock_time, parse_time_range
 
 
 class DailyEmojiCountConfig(ActionConfig):
@@ -77,7 +34,7 @@ class DailyEmojiCountConfig(ActionConfig):
     raw_entries = self.raw_schedule_times()
     if not raw_entries:
       raise ValueError("missing schedule_time")
-    parsed = [parse_schedule_time(entry) for entry in raw_entries]
+    parsed = [parse_clock_time(entry, field_name="schedule_time") for entry in raw_entries]
     return list(dict.fromkeys(parsed))
 
   def get_schedule_time(self) -> time:

@@ -25,12 +25,9 @@ from waypost.api import (
   is_valid_email_address,
   to_non_agent_device,
 )
+from waypost.parsing import parse_clock_time, parse_time_range
 
-from waypost_daily_doc.daily_emoji_count.config import (
-  DailyEmojiCountConfig,
-  parse_schedule_time,
-  parse_time_range,
-)
+from waypost_daily_doc.daily_emoji_count.config import DailyEmojiCountConfig
 from waypost_daily_doc.daily_emoji_count.emoji import contains_emoji
 
 DAILY_EMOJI_COUNT_TIMEOUT = timedelta(minutes=2)
@@ -60,7 +57,7 @@ class DailyEmojiCountAction(Action):
         if is_placeholder(raw_time):
           continue
         try:
-          parse_schedule_time(raw_time)
+          parse_clock_time(raw_time, field_name="schedule_time")
         except ValueError as error:
           errors.append(str(error))
     for raw_range in self.config.raw_time_ranges():

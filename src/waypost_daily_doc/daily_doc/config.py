@@ -4,6 +4,7 @@ from datetime import time
 from typing import Self
 
 from waypost.api import ActionConfig, Defaults
+from waypost.parsing import parse_clock_time
 
 
 class DailyDocMessageConfig(ActionConfig):
@@ -19,12 +20,4 @@ class DailyDocMessageConfig(ActionConfig):
 
   def get_schedule_time(self) -> time:
     """Parse `schedule_time` ("HH:MM"). Raises ValueError when missing or malformed."""
-    text = self.schedule_time.strip()
-    if not text:
-      raise ValueError("missing schedule_time")
-    parts = text.split(":")
-    if len(parts) == 2 and all(part.isascii() and part.isdigit() for part in parts):
-      hour, minute = int(parts[0]), int(parts[1])
-      if hour < 24 and minute < 60 and len(parts[1]) == 2:
-        return time(hour, minute)
-    raise ValueError(f"invalid schedule_time {text!r}: expected HH:MM format")
+    return parse_clock_time(self.schedule_time, field_name="schedule_time")

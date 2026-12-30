@@ -10,15 +10,12 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from waypost.api import ChatMessageRecord, ChatReactionRecord, Defaults, RuleInfo
+from waypost.parsing import extract_doc_id, parse_time_range
 
 from fakes import FakeAppView, FakeContext, FakeMessageHistory, FakeStorage
 from waypost_daily_doc.daily_emoji_count import DailyEmojiCountAction
 from waypost_daily_doc.daily_emoji_count.action import DailyEmojiCountError
-from waypost_daily_doc.daily_emoji_count.config import (
-  DailyEmojiCountConfig,
-  extract_doc_id,
-  parse_time_range,
-)
+from waypost_daily_doc.daily_emoji_count.config import DailyEmojiCountConfig
 from waypost_daily_doc.daily_emoji_count.emoji import contains_emoji
 
 DOC_ID = "1202BNgZEvIzVu6vCCxrE2a4mctDIsK9vdrZp3f76YSc"
